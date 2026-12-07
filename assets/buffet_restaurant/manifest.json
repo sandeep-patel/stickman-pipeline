@@ -31,73 +31,83 @@
   "sprites": {
     "customer_neutral.png": {
       "mouth": [
-        403,
-        372
+        408,
+        373
       ],
-      "head_r": 123
+      "head_r": 122,
+      "faces": "right"
     },
     "customer_calm_pointing.png": {
       "mouth": [
-        401,
-        379
+        405,
+        378
       ],
-      "head_r": 122
+      "head_r": 122,
+      "faces": "right"
     },
     "customer_smug.png": {
       "mouth": [
-        400,
-        385
+        380,
+        386
       ],
-      "head_r": 123
+      "head_r": 123,
+      "faces": "right"
     },
     "manager_neutral.png": {
       "mouth": [
-        333,
+        404,
         357
       ],
-      "head_r": 116
+      "head_r": 116,
+      "faces": "right"
     },
     "manager_pointing_angry.png": {
       "mouth": [
-        328,
-        360
+        324,
+        359
       ],
-      "head_r": 122
+      "head_r": 121,
+      "faces": "left"
     },
     "manager_holding_papers.png": {
       "mouth": [
-        331,
-        350
+        408,
+        352
       ],
-      "head_r": 118
+      "head_r": 118,
+      "faces": "right"
     },
     "manager_nervous_sweat.png": {
       "mouth": [
-        333,
+        366,
         355
       ],
-      "head_r": 114
+      "head_r": 114,
+      "faces": "left"
     },
     "owner_neutral.png": {
       "mouth": [
         401,
         375
       ],
-      "head_r": 111
+      "head_r": 111,
+      "faces": "right"
     },
     "owner_shocked.png": {
       "mouth": [
-        389,
-        334
+        388,
+        337
       ],
-      "head_r": 120
+      "head_r": 119,
+      "faces": "right"
     },
     "owner_arms_crossed.png": {
       "mouth": [
         399,
         374
       ],
-      "head_r": 110
+      "head_r": 111,
+      "faces": "right"
     }
   }
 }

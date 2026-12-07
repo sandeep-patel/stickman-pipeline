@@ -147,10 +147,12 @@ def normalise(rgba, head_r=None):
 
 
 def find_face(rgba, head):
-    """Bounding box (x0, y0, x1, y1) of the visible face: the largest patch of light skin near the head.
+    """(x0, y0, x1, y1, eyes_x) for the visible face: the largest patch of light skin near the head.
 
     Hair, hats and ponytails are part of the head blob but not of the face, so the mouth is
-    placed from this box (its width and its chin) and not from the head centre.
+    placed from this box (its width and its chin) and not from the head centre. eyes_x is the
+    horizontal centre of the features drawn inside the face (eyes, brows, glasses), or None.
+    It shows which way the head is really turned, whatever the prompt asked for.
     """
     cx, cy, r = head
     k = 2
@@ -168,33 +170,59 @@ def find_face(rgba, head):
             continue
         stack, seen[sy, sx] = [(sy, sx)], True
         n, bx0, by0, bx1, by1 = 0, sx, sy, sx, sy
+        members = []
         while stack:
             y, x = stack.pop()
             n += 1
+            members.append((y, x))
             bx0, by0, bx1, by1 = min(bx0, x), min(by0, y), max(bx1, x), max(by1, y)
             for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
                 if 0 <= ny < h and 0 <= nx < w and skin[ny, nx] and not seen[ny, nx]:
                     seen[ny, nx] = True
                     stack.append((ny, nx))
         if best is None or n > best[0]:
-            best = (n, bx0, by0, bx1, by1)
+            best = (n, bx0, by0, bx1, by1, members)
     if best is None or best[0] * k * k < 0.25 * r * r:   # no real face found (e.g. a mask or a dark head)
         return None
-    _, bx0, by0, bx1, by1 = best
-    return x0 + bx0 * k, y0 + by0 * k, x0 + (bx1 + 1) * k, y0 + (by1 + 1) * k
+    _, bx0, by0, bx1, by1, members = best
+
+    # features inside the face = pixels that are not skin but have skin on all four sides
+    face = np.zeros_like(skin)
+    ys, xs = zip(*members)
+    face[list(ys), list(xs)] = True
+    box = face[by0:by1 + 1, bx0:bx1 + 1]
+    left = np.maximum.accumulate(box, axis=1)
+    right = np.maximum.accumulate(box[:, ::-1], axis=1)[:, ::-1]
+    up = np.maximum.accumulate(box, axis=0)
+    down = np.maximum.accumulate(box[::-1], axis=0)[::-1]
+    inside = ~box & left & right & up & down
+    inside[int(box.shape[0] * 0.72):] = False            # ignore anything drawn in the mouth/chin area
+    eyes_x = None
+    if inside.sum() >= 6:
+        eyes_x = x0 + (bx0 + float(np.nonzero(inside)[1].mean()) + 0.5) * k
+    return x0 + bx0 * k, y0 + by0 * k, x0 + (bx1 + 1) * k, y0 + (by1 + 1) * k, eyes_x
 
 
 def mouth_anchor(head, faces, rgba=None):
-    """Where the centre of the mouth sprite goes, and the head radius it should be scaled for."""
+    """Mouth position, head radius for scaling the mouth, and which way this sprite really faces.
+
+    `faces` is the direction the character was asked to face; it is only the fallback.
+    """
     direction = 1 if faces == "right" else -1
     face = find_face(rgba, head) if rgba is not None else None
     if face:
         half = (face[2] - face[0]) / 2                       # half the face width
-        return {"mouth": [round((face[0] + face[2]) / 2 + direction * 0.30 * half),
-                          round(face[3] - 0.42 * half)],     # measured up from the chin
-                "head_r": round(half * 1.08)}
+        centre = (face[0] + face[2]) / 2
+        x = centre + direction * 0.30 * half
+        if face[4] is not None:
+            offset = (face[4] - centre) / half               # where the eyes sit across the face, -1..1
+            if abs(offset) > 0.08:                           # clearly turned: trust the drawing
+                faces = "right" if offset > 0 else "left"
+            x = centre + max(-0.45, min(0.45, offset)) * half   # the mouth goes under the eyes
+        return {"mouth": [round(x), round(face[3] - 0.42 * half)],   # measured up from the chin
+                "head_r": round(half * 1.08), "faces": faces}
     cx, cy, r = head
-    return {"mouth": [round(cx + direction * 0.40 * r), round(cy + 0.58 * r)], "head_r": round(r)}
+    return {"mouth": [round(cx + direction * 0.40 * r), round(cy + 0.58 * r)], "head_r": round(r), "faces": faces}
 
 
 def reanchor(slug):

@@ -40,94 +40,107 @@
   "sprites": {
     "customer_neutral.png": {
       "mouth": [
-        404,
+        410,
         387
       ],
-      "head_r": 129
+      "head_r": 129,
+      "faces": "right"
     },
     "customer_pointing_angry.png": {
       "mouth": [
-        402,
+        413,
         403
       ],
-      "head_r": 127
+      "head_r": 127,
+      "faces": "right"
     },
     "customer_smug.png": {
       "mouth": [
-        388,
+        390,
         368
       ],
-      "head_r": 132
+      "head_r": 132,
+      "faces": "right"
     },
     "customer_holding_papers.png": {
       "mouth": [
-        402,
+        417,
         383
       ],
-      "head_r": 130
+      "head_r": 130,
+      "faces": "right"
     },
     "teller_neutral.png": {
       "mouth": [
-        324,
+        410,
         351
       ],
-      "head_r": 131
+      "head_r": 131,
+      "faces": "right"
     },
     "teller_arms_crossed.png": {
       "mouth": [
-        323,
+        409,
         350
       ],
-      "head_r": 132
+      "head_r": 132,
+      "faces": "right"
     },
     "teller_nervous_sweat.png": {
       "mouth": [
-        324,
+        355,
         351
       ],
-      "head_r": 130
+      "head_r": 130,
+      "faces": "left"
     },
     "teller_shocked.png": {
       "mouth": [
-        317,
+        401,
         328
       ],
-      "head_r": 136
+      "head_r": 136,
+      "faces": "right"
     },
     "manager_neutral.png": {
       "mouth": [
-        331,
+        326,
         348
       ],
-      "head_r": 106
+      "head_r": 106,
+      "faces": "left"
     },
     "manager_facepalm.png": {
       "mouth": [
-        334,
+        332,
         365
       ],
-      "head_r": 108
+      "head_r": 108,
+      "faces": "left"
     },
     "manager_deadpan.png": {
       "mouth": [
-        330,
+        332,
         342
       ],
-      "head_r": 108
+      "head_r": 108,
+      "faces": "left"
     },
     "security_guard_neutral.png": {
       "mouth": [
-        391,
+        403,
         377
       ],
-      "head_r": 99
+      "head_r": 99,
+      "faces": "right"
     },
     "security_guard_laughing.png": {
       "mouth": [
-        409,
+        410,
         352
       ],
-      "head_r": 111
+      "head_r": 111,
+      "faces": "right"
     }
   }
 }

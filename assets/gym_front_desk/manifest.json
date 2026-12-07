@@ -31,73 +31,83 @@
   "sprites": {
     "member_neutral.png": {
       "mouth": [
-        393,
+        397,
         345
       ],
-      "head_r": 94
+      "head_r": 94,
+      "faces": "right"
     },
     "member_determined.png": {
       "mouth": [
-        393,
+        394,
         357
       ],
-      "head_r": 93
+      "head_r": 93,
+      "faces": "right"
     },
     "member_smug.png": {
       "mouth": [
-        400,
+        387,
         368
       ],
-      "head_r": 91
+      "head_r": 91,
+      "faces": "right"
     },
     "receptionist_neutral.png": {
       "mouth": [
-        280,
+        285,
         343
       ],
-      "head_r": 97
+      "head_r": 97,
+      "faces": "left"
     },
     "receptionist_arms_crossed.png": {
       "mouth": [
-        280,
+        287,
         348
       ],
-      "head_r": 95
+      "head_r": 95,
+      "faces": "left"
     },
     "receptionist_smug.png": {
       "mouth": [
-        281,
+        285,
         351
       ],
-      "head_r": 94
+      "head_r": 94,
+      "faces": "left"
     },
     "receptionist_nervous_sweat.png": {
       "mouth": [
-        280,
+        307,
         350
       ],
-      "head_r": 97
+      "head_r": 97,
+      "faces": "left"
     },
     "manager_neutral.png": {
       "mouth": [
-        327,
+        315,
         342
       ],
-      "head_r": 109
+      "head_r": 109,
+      "faces": "left"
     },
     "manager_panicking.png": {
       "mouth": [
-        325,
+        373,
         468
       ],
-      "head_r": 111
+      "head_r": 111,
+      "faces": "right"
     },
     "manager_facepalm.png": {
       "mouth": [
-        334,
+        341,
         372
       ],
-      "head_r": 106
+      "head_r": 106,
+      "faces": "left"
     }
   }
 }

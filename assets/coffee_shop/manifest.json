@@ -25,56 +25,64 @@
         384,
         276
       ],
-      "head_r": 81
+      "head_r": 81,
+      "faces": "right"
     },
     "customer_smug.png": {
       "mouth": [
         385,
         270
       ],
-      "head_r": 82
+      "head_r": 82,
+      "faces": "right"
     },
     "customer_shocked.png": {
       "mouth": [
         384,
         270
       ],
-      "head_r": 81
+      "head_r": 81,
+      "faces": "right"
     },
     "customer_facepalm.png": {
       "mouth": [
         381,
         269
       ],
-      "head_r": 83
+      "head_r": 83,
+      "faces": "right"
     },
     "barista_neutral.png": {
       "mouth": [
-        338,
+        326,
         277
       ],
-      "head_r": 83
+      "head_r": 83,
+      "faces": "left"
     },
     "barista_deadpan.png": {
       "mouth": [
-        338,
+        326,
         277
       ],
-      "head_r": 83
+      "head_r": 83,
+      "faces": "left"
     },
     "barista_smug.png": {
       "mouth": [
-        338,
+        326,
         277
       ],
-      "head_r": 83
+      "head_r": 83,
+      "faces": "left"
     },
     "barista_holding_bag.png": {
       "mouth": [
-        338,
+        326,
         277
       ],
-      "head_r": 83
+      "head_r": 83,
+      "faces": "left"
     }
   }
 }

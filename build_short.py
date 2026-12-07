@@ -424,7 +424,7 @@ class Sprites:
             img = Image.open(self.folder / name).convert("RGBA")
             info = self.manifest["sprites"].get(name) or {"mouth": [asset_manager.HEAD_X, 245], "head_r": 95}
             mx, my = info["mouth"]
-            if facing != self.manifest["characters"][cid]["faces"]:
+            if facing != info.get("faces", self.manifest["characters"][cid]["faces"]):
                 img, mx = ImageOps.mirror(img), img.width - mx
             self.bodies[key] = (img, (mx, my), info["head_r"])
         return self.bodies[key]
