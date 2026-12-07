@@ -40,94 +40,94 @@
   "sprites": {
     "customer_neutral.png": {
       "mouth": [
-        396,
-        283
+        384,
+        276
       ],
-      "head_r": 91
+      "head_r": 81
     },
     "customer_pointing_angry.png": {
       "mouth": [
-        396,
-        283
+        384,
+        276
       ],
-      "head_r": 91
+      "head_r": 81
     },
     "customer_smug.png": {
       "mouth": [
-        396,
-        277
+        385,
+        270
       ],
-      "head_r": 91
+      "head_r": 82
     },
     "customer_holding_papers.png": {
       "mouth": [
-        396,
-        283
+        384,
+        276
       ],
-      "head_r": 91
+      "head_r": 81
     },
     "teller_neutral.png": {
       "mouth": [
-        325,
-        275
+        338,
+        277
       ],
-      "head_r": 86
+      "head_r": 83
     },
     "teller_arms_crossed.png": {
       "mouth": [
-        325,
-        275
+        338,
+        277
       ],
-      "head_r": 86
+      "head_r": 83
     },
     "teller_nervous_sweat.png": {
       "mouth": [
-        325,
-        275
+        337,
+        277
       ],
-      "head_r": 86
+      "head_r": 82
     },
     "teller_shocked.png": {
       "mouth": [
-        325,
-        274
+        340,
+        276
       ],
-      "head_r": 86
+      "head_r": 82
     },
     "manager_neutral.png": {
       "mouth": [
-        325,
-        281
+        340,
+        277
       ],
-      "head_r": 88
+      "head_r": 82
     },
     "manager_facepalm.png": {
       "mouth": [
-        325,
-        280
+        342,
+        275
       ],
-      "head_r": 88
+      "head_r": 82
     },
     "manager_deadpan.png": {
       "mouth": [
-        325,
-        281
+        340,
+        277
       ],
-      "head_r": 88
+      "head_r": 82
     },
     "security_guard_neutral.png": {
       "mouth": [
-        394,
-        284
+        384,
+        293
       ],
-      "head_r": 85
+      "head_r": 80
     },
     "security_guard_laughing.png": {
       "mouth": [
-        394,
-        284
+        384,
+        293
       ],
-      "head_r": 85
+      "head_r": 80
     }
   }
 }

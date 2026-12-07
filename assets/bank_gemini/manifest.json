@@ -40,94 +40,94 @@
   "sprites": {
     "customer_neutral.png": {
       "mouth": [
-        400,
-        371
+        404,
+        387
       ],
-      "head_r": 123
+      "head_r": 129
     },
     "customer_pointing_angry.png": {
       "mouth": [
-        399,
-        389
+        402,
+        403
       ],
-      "head_r": 123
+      "head_r": 127
     },
     "customer_smug.png": {
       "mouth": [
-        400,
-        361
+        388,
+        368
       ],
-      "head_r": 123
+      "head_r": 132
     },
     "customer_holding_papers.png": {
       "mouth": [
-        399,
-        365
+        402,
+        383
       ],
-      "head_r": 123
+      "head_r": 130
     },
     "teller_neutral.png": {
       "mouth": [
-        318,
-        349
+        324,
+        351
       ],
       "head_r": 131
     },
     "teller_arms_crossed.png": {
       "mouth": [
-        318,
-        347
+        323,
+        350
       ],
-      "head_r": 131
+      "head_r": 132
     },
     "teller_nervous_sweat.png": {
       "mouth": [
-        318,
-        350
+        324,
+        351
       ],
-      "head_r": 131
+      "head_r": 130
     },
     "teller_shocked.png": {
       "mouth": [
-        318,
-        317
+        317,
+        328
       ],
-      "head_r": 131
+      "head_r": 136
     },
     "manager_neutral.png": {
       "mouth": [
-        327,
-        327
+        331,
+        348
       ],
-      "head_r": 103
+      "head_r": 106
     },
     "manager_facepalm.png": {
       "mouth": [
-        327,
-        345
+        334,
+        365
       ],
-      "head_r": 103
+      "head_r": 108
     },
     "manager_deadpan.png": {
       "mouth": [
-        327,
-        320
+        330,
+        342
       ],
-      "head_r": 103
+      "head_r": 108
     },
     "security_guard_neutral.png": {
       "mouth": [
         391,
-        339
+        377
       ],
-      "head_r": 95
+      "head_r": 99
     },
     "security_guard_laughing.png": {
       "mouth": [
-        391,
-        297
+        409,
+        352
       ],
-      "head_r": 95
+      "head_r": 111
     }
   }
 }

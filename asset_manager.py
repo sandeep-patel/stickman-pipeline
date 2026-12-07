@@ -22,6 +22,7 @@ To use your own art, drop a 720x1000 transparent PNG at the path above (head
 centred on x=360, feet at y=980, no mouth) and add/adjust its manifest entry.
 
     python asset_manager.py story.json [--offline]
+    python asset_manager.py --reanchor [theme ...]     # recompute mouth anchors from the PNGs
 """
 import io
 import json
@@ -144,10 +145,70 @@ def normalise(rgba, head_r=None):
     return canvas, (head[0] + ox, head[1] + oy, head[2])
 
 
-def mouth_anchor(head, faces):
+def find_face(rgba, head):
+    """Bounding box (x0, y0, x1, y1) of the visible face: the largest patch of light skin near the head.
+
+    Hair, hats and ponytails are part of the head blob but not of the face, so the mouth is
+    placed from this box (its width and its chin) and not from the head centre.
+    """
     cx, cy, r = head
+    k = 2
+    x0, y0 = max(0, int(cx - 1.7 * r)), max(0, int(cy - 1.7 * r))
+    x1, y1 = min(rgba.width, int(cx + 1.7 * r)), min(rgba.height, int(cy + 1.7 * r))
+    win = rgba.crop((x0, y0, x1, y1))
+    win = np.asarray(win.resize((max(1, win.width // k), max(1, win.height // k)), Image.BILINEAR)).astype(np.int16)
+    lo, hi = win[..., :3].min(axis=2), win[..., :3].max(axis=2)
+    skin = (win[..., 3] > 200) & (lo > 190) & (hi - lo < 62)      # white, or the pale flush of an angry face
+    seen = np.zeros_like(skin, dtype=bool)
+    best = None
+    h, w = skin.shape
+    for sy, sx in zip(*np.nonzero(skin)):
+        if seen[sy, sx]:
+            continue
+        stack, seen[sy, sx] = [(sy, sx)], True
+        n, bx0, by0, bx1, by1 = 0, sx, sy, sx, sy
+        while stack:
+            y, x = stack.pop()
+            n += 1
+            bx0, by0, bx1, by1 = min(bx0, x), min(by0, y), max(bx1, x), max(by1, y)
+            for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= ny < h and 0 <= nx < w and skin[ny, nx] and not seen[ny, nx]:
+                    seen[ny, nx] = True
+                    stack.append((ny, nx))
+        if best is None or n > best[0]:
+            best = (n, bx0, by0, bx1, by1)
+    if best is None or best[0] * k * k < 0.25 * r * r:   # no real face found (e.g. a mask or a dark head)
+        return None
+    _, bx0, by0, bx1, by1 = best
+    return x0 + bx0 * k, y0 + by0 * k, x0 + (bx1 + 1) * k, y0 + (by1 + 1) * k
+
+
+def mouth_anchor(head, faces, rgba=None):
+    """Where the centre of the mouth sprite goes, and the head radius it should be scaled for."""
     direction = 1 if faces == "right" else -1
+    face = find_face(rgba, head) if rgba is not None else None
+    if face:
+        half = (face[2] - face[0]) / 2                       # half the face width
+        return {"mouth": [round((face[0] + face[2]) / 2 + direction * 0.30 * half),
+                          round(face[3] - 0.42 * half)],     # measured up from the chin
+                "head_r": round(half * 1.08)}
+    cx, cy, r = head
     return {"mouth": [round(cx + direction * 0.40 * r), round(cy + 0.58 * r)], "head_r": round(r)}
+
+
+def reanchor(slug):
+    """Recompute every sprite's mouth anchor in a theme from its PNG (overwrites hand edits)."""
+    manifest = load_manifest(slug)
+    for name in sorted(manifest["sprites"]):
+        path = theme_dir(slug) / name
+        cid = next((c for c in sorted(manifest["characters"], key=len, reverse=True) if name.startswith(c + "_")), None)
+        if not path.exists() or cid is None:
+            continue
+        img = Image.open(path).convert("RGBA")
+        head = find_head(img) or (HEAD_X, 190, 95)
+        manifest["sprites"][name] = mouth_anchor(head, manifest["characters"][cid]["faces"], img)
+    save_manifest(slug, manifest)
+    print(f"  re-anchored {len(manifest['sprites'])} sprites in assets/{slug}/")
 
 
 # ---------------------------------------------------------------------------
@@ -293,8 +354,8 @@ def ensure_assets(story, offline=False):
             if path.exists():
                 reused += 1
                 if name not in manifest["sprites"]:  # hand-made art: detect its anchor once
-                    head = find_head(Image.open(path).convert("RGBA")) or (HEAD_X, 190, 95)
-                    manifest["sprites"][name] = mouth_anchor(head, faces)
+                    art = Image.open(path).convert("RGBA")
+                    manifest["sprites"][name] = mouth_anchor(find_head(art) or (HEAD_X, 190, 95), faces, art)
                 continue
             try:
                 if use_gemini and pose == "neutral":
@@ -316,7 +377,7 @@ def ensure_assets(story, offline=False):
             if pose == "neutral":
                 meta["head_r"] = round(head[2], 1)
             sprite.save(path)
-            manifest["sprites"][name] = mouth_anchor(head, faces)
+            manifest["sprites"][name] = mouth_anchor(head, faces, sprite)
             save_manifest(slug, manifest)  # after every file, so an interrupted run keeps its progress
             made += 1
             print(f"  + {name} ({'Gemini' if use_gemini else 'placeholder'})")
@@ -329,5 +390,9 @@ def ensure_assets(story, offline=False):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit(__doc__)
+    if sys.argv[1] == "--reanchor":   # python asset_manager.py --reanchor [theme ...]
+        for theme in sys.argv[2:] or sorted(p.name for p in ASSETS.iterdir() if (p / "manifest.json").exists()):
+            reanchor(theme)
+        sys.exit()
     from story import validate_story
     ensure_assets(validate_story(json.loads(Path(sys.argv[1]).read_text())), offline="--offline" in sys.argv)

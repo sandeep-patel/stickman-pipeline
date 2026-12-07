@@ -31,73 +31,73 @@
   "sprites": {
     "member_neutral.png": {
       "mouth": [
-        401,
-        321
+        393,
+        345
       ],
-      "head_r": 100
+      "head_r": 94
     },
     "member_determined.png": {
       "mouth": [
-        400,
-        333
+        393,
+        357
       ],
-      "head_r": 100
+      "head_r": 93
     },
     "member_smug.png": {
       "mouth": [
         400,
-        345
+        368
       ],
-      "head_r": 100
+      "head_r": 91
     },
     "receptionist_neutral.png": {
       "mouth": [
-        327,
-        307
+        280,
+        343
       ],
-      "head_r": 83
+      "head_r": 97
     },
     "receptionist_arms_crossed.png": {
       "mouth": [
-        326,
-        312
+        280,
+        348
       ],
-      "head_r": 83
+      "head_r": 95
     },
     "receptionist_smug.png": {
       "mouth": [
-        327,
-        318
+        281,
+        351
       ],
-      "head_r": 83
+      "head_r": 94
     },
     "receptionist_nervous_sweat.png": {
       "mouth": [
-        326,
-        315
+        280,
+        350
       ],
-      "head_r": 83
+      "head_r": 97
     },
     "manager_neutral.png": {
       "mouth": [
-        319,
-        323
+        327,
+        342
       ],
-      "head_r": 103
+      "head_r": 109
     },
     "manager_panicking.png": {
       "mouth": [
-        319,
-        433
+        325,
+        468
       ],
-      "head_r": 103
+      "head_r": 111
     },
     "manager_facepalm.png": {
       "mouth": [
-        319,
-        371
+        334,
+        372
       ],
-      "head_r": 103
+      "head_r": 106
     }
   }
 }
