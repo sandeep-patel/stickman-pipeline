@@ -1,0 +1,110 @@
+{
+  "characters": {
+    "customer": {
+      "faces": "right",
+      "source": "placeholder",
+      "name": "Gary",
+      "visual_desc": "Stick figure with round white head, thin black stick limbs, messy brown hair, wearing a mustard yellow hoodie and blue jeans, carrying a dented silver toaster with a frayed cord.",
+      "voice": "en-US-GuyNeural",
+      "stage_side": "left",
+      "head_r": 90.6
+    },
+    "clerk": {
+      "faces": "left",
+      "source": "placeholder",
+      "name": "Tyler",
+      "visual_desc": "Stick figure with round white head, thin black stick limbs, spiky orange hair, wearing a red store polo shirt with a white name tag and black trousers, pen tucked behind one ear.",
+      "voice": "en-US-AndrewNeural",
+      "stage_side": "right",
+      "head_r": 85.8
+    },
+    "manager": {
+      "faces": "left",
+      "source": "placeholder",
+      "name": "Linda",
+      "visual_desc": "Stick figure with round white head, thin black stick limbs, grey hair in a tight bun, wearing a navy blazer over a red store polo, gold lanyard with a manager badge and thin rectangular glasses.",
+      "voice": "en-US-MichelleNeural",
+      "stage_side": "right",
+      "head_r": 88.3
+    }
+  },
+  "sprites": {
+    "customer_neutral.png": {
+      "mouth": [
+        396,
+        283
+      ],
+      "head_r": 91
+    },
+    "customer_holding_toaster.png": {
+      "mouth": [
+        396,
+        283
+      ],
+      "head_r": 91
+    },
+    "customer_pointing.png": {
+      "mouth": [
+        396,
+        283
+      ],
+      "head_r": 91
+    },
+    "customer_smug.png": {
+      "mouth": [
+        396,
+        277
+      ],
+      "head_r": 91
+    },
+    "clerk_neutral.png": {
+      "mouth": [
+        325,
+        275
+      ],
+      "head_r": 86
+    },
+    "clerk_laughing.png": {
+      "mouth": [
+        325,
+        275
+      ],
+      "head_r": 86
+    },
+    "clerk_nervous_sweat.png": {
+      "mouth": [
+        325,
+        275
+      ],
+      "head_r": 86
+    },
+    "manager_neutral.png": {
+      "mouth": [
+        325,
+        281
+      ],
+      "head_r": 88
+    },
+    "manager_arms_crossed.png": {
+      "mouth": [
+        325,
+        297
+      ],
+      "head_r": 88
+    },
+    "manager_shocked.png": {
+      "mouth": [
+        325,
+        298
+      ],
+      "head_r": 88
+    },
+    "manager_facepalm.png": {
+      "mouth": [
+        325,
+        280
+      ],
+      "head_r": 88
+    }
+  }
+}

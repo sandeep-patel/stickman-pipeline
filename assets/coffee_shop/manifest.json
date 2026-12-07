@@ -1,0 +1,80 @@
+{
+  "characters": {
+    "customer": {
+      "faces": "right",
+      "source": "placeholder",
+      "name": "Derek",
+      "visual_desc": "Stick figure with a round white head and thin black stick limbs. Slicked-back black hair, a navy blazer over a white shirt, a gold wristwatch and a small brown cloth sack of coins.",
+      "voice": "en-US-GuyNeural",
+      "stage_side": "left",
+      "head_r": 90.6
+    },
+    "barista": {
+      "faces": "left",
+      "source": "placeholder",
+      "name": "Mia",
+      "visual_desc": "Stick figure with a round white head and thin black stick limbs. Brown hair in a high ponytail, a red knit beanie, a dark brown apron over a cream shirt and a pencil tucked behind one ear.",
+      "voice": "en-US-AriaNeural",
+      "stage_side": "right",
+      "head_r": 85.8
+    }
+  },
+  "sprites": {
+    "customer_neutral.png": {
+      "mouth": [
+        396,
+        283
+      ],
+      "head_r": 91
+    },
+    "customer_smug.png": {
+      "mouth": [
+        396,
+        277
+      ],
+      "head_r": 91
+    },
+    "customer_shocked.png": {
+      "mouth": [
+        396,
+        277
+      ],
+      "head_r": 91
+    },
+    "customer_facepalm.png": {
+      "mouth": [
+        396,
+        279
+      ],
+      "head_r": 91
+    },
+    "barista_neutral.png": {
+      "mouth": [
+        325,
+        275
+      ],
+      "head_r": 86
+    },
+    "barista_deadpan.png": {
+      "mouth": [
+        325,
+        275
+      ],
+      "head_r": 86
+    },
+    "barista_smug.png": {
+      "mouth": [
+        325,
+        275
+      ],
+      "head_r": 86
+    },
+    "barista_holding_bag.png": {
+      "mouth": [
+        326,
+        275
+      ],
+      "head_r": 86
+    }
+  }
+}

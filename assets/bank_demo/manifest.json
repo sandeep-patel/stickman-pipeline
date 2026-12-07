@@ -1,0 +1,133 @@
+{
+  "characters": {
+    "customer": {
+      "faces": "right",
+      "source": "placeholder",
+      "name": "Customer",
+      "visual_desc": "Stick figure with a red baseball cap, round white head, thin black limbs.",
+      "voice": "en-US-GuyNeural",
+      "stage_side": "left",
+      "head_r": 90.6
+    },
+    "teller": {
+      "faces": "left",
+      "source": "placeholder",
+      "name": "Teller",
+      "visual_desc": "Stick figure bank teller with a blue visor and a blue apron with a white name tag.",
+      "voice": "en-US-JennyNeural",
+      "stage_side": "right",
+      "head_r": 85.8
+    },
+    "manager": {
+      "faces": "left",
+      "source": "placeholder",
+      "name": "Manager",
+      "visual_desc": "Stick figure bank manager with neat dark side-parted hair and an orange tie.",
+      "voice": "en-GB-RyanNeural",
+      "stage_side": "right",
+      "head_r": 88.3
+    },
+    "security_guard": {
+      "faces": "right",
+      "source": "placeholder",
+      "name": "Security Guard",
+      "visual_desc": "Stick figure security guard with a navy peaked cap, a gold badge and a belt.",
+      "voice": "en-US-ChristopherNeural",
+      "stage_side": "left",
+      "head_r": 84.8
+    }
+  },
+  "sprites": {
+    "customer_neutral.png": {
+      "mouth": [
+        396,
+        283
+      ],
+      "head_r": 91
+    },
+    "customer_pointing_angry.png": {
+      "mouth": [
+        396,
+        283
+      ],
+      "head_r": 91
+    },
+    "customer_smug.png": {
+      "mouth": [
+        396,
+        277
+      ],
+      "head_r": 91
+    },
+    "customer_holding_papers.png": {
+      "mouth": [
+        396,
+        283
+      ],
+      "head_r": 91
+    },
+    "teller_neutral.png": {
+      "mouth": [
+        325,
+        275
+      ],
+      "head_r": 86
+    },
+    "teller_arms_crossed.png": {
+      "mouth": [
+        325,
+        275
+      ],
+      "head_r": 86
+    },
+    "teller_nervous_sweat.png": {
+      "mouth": [
+        325,
+        275
+      ],
+      "head_r": 86
+    },
+    "teller_shocked.png": {
+      "mouth": [
+        325,
+        274
+      ],
+      "head_r": 86
+    },
+    "manager_neutral.png": {
+      "mouth": [
+        325,
+        281
+      ],
+      "head_r": 88
+    },
+    "manager_facepalm.png": {
+      "mouth": [
+        325,
+        280
+      ],
+      "head_r": 88
+    },
+    "manager_deadpan.png": {
+      "mouth": [
+        325,
+        281
+      ],
+      "head_r": 88
+    },
+    "security_guard_neutral.png": {
+      "mouth": [
+        394,
+        284
+      ],
+      "head_r": 85
+    },
+    "security_guard_laughing.png": {
+      "mouth": [
+        394,
+        284
+      ],
+      "head_r": 85
+    }
+  }
+}
