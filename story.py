@@ -4,6 +4,8 @@ Story JSON (what every other module consumes):
 
 {
   "theme_slug": "bank_vault",
+  "title": "YouTube title",  "description": "...",  "hashtags": ["shorts", "retail"],   # optional
+  "music": "comical",                               # optional mood from music_library.json
   "hook": "Top banner text",
   "bg_scene_prompt": "9:16 flat 2D vector cartoon background, no characters ...",
   "characters": {
@@ -31,6 +33,7 @@ from typing import List, Literal
 
 ROOT = Path(__file__).resolve().parent
 SFX_LIBRARY = json.loads((ROOT / "sfx_library.json").read_text())
+MUSIC_LIBRARY = json.loads((ROOT / "music_library.json").read_text())
 CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-opus-5-5")
 
 # Voices the free edge-tts endpoint actually serves (en-US-DavisNeural is not one of them).
@@ -105,8 +108,21 @@ def validate_story(data):
     if not dialogue:
         fail("'dialogue' is empty")
 
+    music = slugify(data.get("music") or "")
+    if music == "none":
+        music = ""
+    if music and music not in MUSIC_LIBRARY:
+        print(f"  ! music mood '{music}' is not in music_library.json, dropping it")
+        music = ""
+    tags = [slugify(t).replace("_", "") for t in (data.get("hashtags") or [])]
+
     return {
         "theme_slug": slugify(data.get("theme_slug") or "untitled") or "untitled",
+        "slug": slugify(data.get("slug") or ""),
+        "title": " ".join(str(data.get("title") or "").split()),
+        "description": str(data.get("description") or "").strip(),
+        "hashtags": [t for t in dict.fromkeys(tags) if t],
+        "music": music,
         "hook": " ".join(str(data.get("hook", "")).split()),
         "bg_scene_prompt": str(data.get("bg_scene_prompt") or "simple shop interior with a counter"),
         "characters": characters,
@@ -158,6 +174,13 @@ Available cues:
 {sfx_menu}
 
 Other fields
+- music: the background-music mood that fits the story, or "none". Moods:
+{music_menu}
+- title: the YouTube title, under 60 characters, written to make someone stop scrolling. \
+No hashtags, no clickbait the video does not pay off.
+- description: one or two sentences for the YouTube description that tease the story \
+without giving away the ending.
+- hashtags: 4 to 6 lowercase tags without the # sign, starting with "shorts".
 - hook: top banner, under 70 characters, curiosity-driven, no hashtags.
 - theme_slug: snake_case name for the setting (it names the asset cache folder).
 - bg_scene_prompt: a flat 2D vector cartoon background for a vertical frame with no people, \
@@ -190,8 +213,14 @@ def write_story(topic, theme=None, existing_cast=None):
         sfx: Sfx
         sfx_at: Literal["start", "end"]
 
+    Music = Literal[tuple(["none"] + list(MUSIC_LIBRARY))]
+
     class Story(BaseModel):
         theme_slug: str
+        title: str
+        description: str
+        hashtags: List[str]
+        music: Music
         hook: str
         bg_scene_prompt: str
         characters: List[Character]
@@ -213,7 +242,9 @@ def write_story(topic, theme=None, existing_cast=None):
             model=CLAUDE_MODEL,
             max_tokens=16000,
             system=SYSTEM.replace("{sfx_menu}", "\n".join(
-                f'  "{cue}": {info["use"]}' for cue, info in SFX_LIBRARY.items())),
+                f'  "{cue}": {info["use"]}' for cue, info in SFX_LIBRARY.items())
+            ).replace("{music_menu}", "\n".join(
+                f'  "{mood}": {info["use"]}' for mood, info in MUSIC_LIBRARY.items())),
             messages=[{"role": "user", "content": prompt}],
             output_format=Story,
             output_config={"effort": "medium"},

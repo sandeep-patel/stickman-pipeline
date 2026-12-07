@@ -1,0 +1,9 @@
+{
+  "comical":     {"mixkit_id": 2,    "title": "Comical",        "use": "broad comedy, silly arguments, the default for retail stories"},
+  "playful":     {"mixkit_id": 9,    "title": "Kidding Around", "use": "light, cheeky back-and-forth"},
+  "mischievous": {"mixkit_id": 6,    "title": "Fun and Games",  "use": "a character is scheming or exploiting a loophole"},
+  "jazzy":       {"mixkit_id": 644,  "title": "Upbeat Jazz",    "use": "smug, confident, office or restaurant settings"},
+  "funky":       {"mixkit_id": 1140, "title": "Funkee Monkeee", "use": "swagger, a hero who is clearly winning"},
+  "lofi":        {"mixkit_id": 763,  "title": "Lo-Fi 01",       "use": "calm, deadpan or dry humour"},
+  "tense":       {"mixkit_id": 597,  "title": "Vertigo",        "use": "a stand-off, suspense, something is about to go wrong"}
+}

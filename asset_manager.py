@@ -232,6 +232,14 @@ def ensure_mouths():
     print(f"  + mouth sprites -> assets/_shared/ ({len(MOUTHS)} files)")
 
 
+def missing_assets(story):
+    """Files this story needs that are not cached yet (what a run would have to generate)."""
+    folder = theme_dir(story["theme_slug"])
+    needed = ["bg_scene.png"] + [f"{cid}_{pose}.png" for cid, c in story["characters"].items()
+                                 for pose in c["required_poses"]]
+    return [name for name in needed if not (folder / name).exists()]
+
+
 def ensure_assets(story, offline=False):
     """Create whatever this story needs that is not cached yet. Returns the manifest."""
     slug = story["theme_slug"]

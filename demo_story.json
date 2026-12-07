@@ -1,5 +1,9 @@
 {
   "theme_slug": "bank_demo",
+  "title": "Bank refused his $10 withdrawal, so he followed the rules",
+  "description": "The teller said counter withdrawals start at $3,000. He took that personally.",
+  "hashtags": ["shorts", "maliciouscompliance", "retail", "storytime", "stickfigure"],
+  "music": "comical",
   "hook": "The bank refused his $10 withdrawal... so he read the rules.",
   "bg_scene_prompt": "Small-town bank lobby: a wooden teller counter with a cash register in the centre, a window on the left wall, shelves with binders on the right wall, pale blue walls, warm wooden floor.",
   "characters": {
@@ -8,45 +12,28 @@
       "visual_desc": "Stick figure with a red baseball cap, round white head, thin black limbs.",
       "stage_side": "left",
       "voice": "en-US-GuyNeural",
-      "required_poses": [
-        "neutral",
-        "pointing_angry",
-        "smug",
-        "holding_papers"
-      ]
+      "required_poses": ["neutral", "pointing_angry", "smug", "holding_papers"]
     },
     "teller": {
       "name": "Teller",
       "visual_desc": "Stick figure bank teller with a blue visor and a blue apron with a white name tag.",
       "stage_side": "right",
       "voice": "en-US-JennyNeural",
-      "required_poses": [
-        "neutral",
-        "arms_crossed",
-        "nervous_sweat",
-        "shocked"
-      ]
+      "required_poses": ["neutral", "arms_crossed", "nervous_sweat", "shocked"]
     },
     "manager": {
       "name": "Manager",
       "visual_desc": "Stick figure bank manager with neat dark side-parted hair and an orange tie.",
       "stage_side": "right",
       "voice": "en-GB-RyanNeural",
-      "required_poses": [
-        "neutral",
-        "facepalm",
-        "deadpan"
-      ]
+      "required_poses": ["neutral", "facepalm", "deadpan"]
     },
     "security_guard": {
       "name": "Security Guard",
       "visual_desc": "Stick figure security guard with a navy peaked cap, a gold badge and a belt.",
       "stage_side": "left",
       "voice": "en-US-ChristopherNeural",
-      "required_poses": [
-        "neutral",
-        "laughing"
-      ]
+      "required_poses": ["neutral", "laughing"]
     }
   },
   "dialogue": [

@@ -49,11 +49,28 @@ CAPTION_MAX_WORDS, CAPTION_MAX_CHARS = 3, 18
 CAPTION_COLOR, CAPTION_ACTIVE = (255, 255, 255), (255, 230, 0)
 MOUTH_SMALL_AT, MOUTH_WIDE_AT = 0.15, 0.55   # fraction of the line's loudness
 
+MUSIC_GAIN = 0.14                      # background music loudness relative to the voices (0 = off)
 SFX_GAIN = 0.55                        # sound-effect loudness relative to the voices (0 = off)
 ENTRANCE_SFX = "whoosh"                # played when a character slides in ("" to disable)
 SFX_END_HOLD = 0.6                     # share of an "end" cue that plays before the next line starts
 
-SAY_VOICES = ["Daniel", "Samantha", "Fred", "Karen", "Ralph", "Moira"]   # offline fallback
+SAY_VOICES = ["Daniel", "Samantha", "Fred", "Karen", "Ralph", "Moira"]   # last-resort offline fallback
+
+# Voice engine: "edge" (Microsoft neural voices, online, exact word timings) or "kokoro"
+# (local Kokoro-82M, offline, word timings estimated). Edge falls back to Kokoro, then `say`.
+TTS_ENGINE = os.environ.get("TTS_ENGINE", "edge")
+KOKORO_HOME = Path(os.environ.get("KOKORO_HOME", "~/.cache/hyperframes/tts")).expanduser()
+KOKORO_PYTHON = Path(os.environ.get("KOKORO_PYTHON", "~/.hyperframes/kokoro-venv/bin/python")).expanduser()
+KOKORO_MODEL = Path(os.environ.get("KOKORO_MODEL", KOKORO_HOME / "models" / "kokoro-v1.0.onnx"))
+KOKORO_VOICES = Path(os.environ.get("KOKORO_VOICES", KOKORO_HOME / "voices" / "voices-v1.0.bin"))
+KOKORO_SPEED = 1.08
+KOKORO_POOL = {   # (accent, gender) -> voices handed out in order, one per character
+    ("us", "m"): ["am_michael", "am_fenrir", "am_puck", "am_adam", "am_eric", "am_liam"],
+    ("us", "f"): ["af_heart", "af_bella", "af_nicole", "af_sarah", "af_nova", "af_jessica"],
+    ("gb", "m"): ["bm_george", "bm_lewis", "bm_daniel", "bm_fable"],
+    ("gb", "f"): ["bf_emma", "bf_isabella", "bf_alice", "bf_lily"],
+}
+FEMALE_EDGE = ("Jenny", "Aria", "Michelle", "Emma", "Ava", "Sonia", "Libby", "Natasha", "Ana", "Maisie")
 FONT_CANDIDATES = [
     "/System/Library/Fonts/Supplemental/Arial Black.ttf",
     "/System/Library/Fonts/Supplemental/Impact.ttf",
@@ -125,13 +142,55 @@ def decode_audio(path):
     return audio
 
 
-def synthesize(story, work):
+def kokoro_available():
+    return KOKORO_PYTHON.exists() and KOKORO_MODEL.exists() and KOKORO_VOICES.exists()
+
+
+def kokoro_cast(story):
+    """Give every character a distinct Kokoro voice matching their edge voice's accent and gender."""
+    pools = {k: list(v) for k, v in KOKORO_POOL.items()}
+    cast = {}
+    for cid, c in story["characters"].items():
+        if c.get("kokoro_voice"):
+            cast[cid] = c["kokoro_voice"]
+            continue
+        key = ("gb" if c["voice"].startswith("en-GB") else "us",
+               "f" if any(n in c["voice"] for n in FEMALE_EDGE) else "m")
+        pool = pools[key]
+        cast[cid] = pool.pop(0) if pool else KOKORO_POOL[key][0]
+    return cast
+
+
+def _kokoro_all(story, work):
+    cast = kokoro_cast(story)
+    jobs = [{"text": b["text"], "voice": cast[b["speaker"]], "speed": KOKORO_SPEED,
+             "lang": "en-gb" if cast[b["speaker"]].startswith("b") else "en-us",
+             "out": str(work / f"line_{i:02d}.wav")} for i, b in enumerate(story["dialogue"])]
+    (work / "kokoro_jobs.json").write_text(json.dumps(jobs))
+    subprocess.run([str(KOKORO_PYTHON), str(ROOT / "kokoro_synth.py"), str(work / "kokoro_jobs.json"),
+                    str(KOKORO_MODEL), str(KOKORO_VOICES)], check=True, capture_output=True)
+    return [decode_audio(job["out"]) for job in jobs]
+
+
+def synthesize(story, work, engine):
     """Per beat: (audio float32 array, [(word, start_s, dur_s)...] or [])."""
     beats = story["dialogue"]
+    no_timings = [[] for _ in beats]
+    if engine == "kokoro":
+        if not kokoro_available():
+            sys.exit("Kokoro is not set up here. Point KOKORO_PYTHON, KOKORO_MODEL and KOKORO_VOICES at an "
+                     "environment with kokoro-onnx and its model files, or use --tts edge.")
+        return _kokoro_all(story, work), no_timings
     try:
         boundaries = asyncio.run(_edge_all(story, work))
         return [decode_audio(work / f"line_{i:02d}.mp3") for i in range(len(beats))], boundaries
     except Exception as err:
+        if kokoro_available():
+            print(f"  ! edge-tts failed ({err!r}). Falling back to local Kokoro voices.")
+            try:
+                return _kokoro_all(story, work), no_timings
+            except Exception as kerr:
+                print(f"  ! Kokoro failed too ({kerr!r}).")
         if not shutil.which("say"):
             sys.exit(f"edge-tts failed ({err!r}) and there is no offline fallback on this system.")
         print(f"  ! edge-tts failed ({err!r}). Falling back to the offline macOS `say` voices.")
@@ -143,7 +202,7 @@ def synthesize(story, work):
             if subprocess.run(["say", "-v", voice, "-o", str(path), b["text"]]).returncode != 0:
                 subprocess.run(["say", "-o", str(path), b["text"]], check=True)
             clips.append(decode_audio(path))
-        return clips, [[] for _ in beats]
+        return clips, no_timings
 
 
 def word_timings(text, boundaries, duration):
@@ -355,13 +414,18 @@ class Sprites:
 # ---------------------------------------------------------------------------
 # Build
 # ---------------------------------------------------------------------------
-def build(story, out_path=None):
+def output_stem(story):
+    return story.get("slug") or story["theme_slug"]
+
+
+def build(story, out_path=None, tts=None):
     t0 = time.time()
+    engine = tts or TTS_ENGINE
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg not found. Run ./setup.sh (or: brew install ffmpeg).")
     chars, beats = story["characters"], story["dialogue"]
-    out_path = Path(out_path or OUTPUT / f"{story['theme_slug']}_short.mp4").resolve()
-    work = OUTPUT / "work" / story["theme_slug"]
+    out_path = Path(out_path or OUTPUT / f"{output_stem(story)}_short.mp4").resolve()
+    work = OUTPUT / "work" / output_stem(story)
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
@@ -373,8 +437,8 @@ def build(story, out_path=None):
         bg = ImageOps.fit(bg, (W, H), Image.LANCZOS)
 
     # ---- 1. voices + timeline ------------------------------------------
-    print(f"Voicing {len(beats)} lines ({len({b['speaker'] for b in beats})} voices) with edge-tts...")
-    clips, boundaries = synthesize(story, work)
+    print(f"Voicing {len(beats)} lines ({len({b['speaker'] for b in beats})} voices) with {engine}...")
+    clips, boundaries = synthesize(story, work, engine)
     blocking = plan_blocking(story)
     wanted = {b["sfx"] for b in beats if b.get("sfx")} | ({ENTRANCE_SFX} if ENTRANCE_SFX else set())
     usable = sfx_manager.ensure_sfx(wanted) if SFX_GAIN > 0 else set()
@@ -404,7 +468,7 @@ def build(story, out_path=None):
     total = cursor + max(TAIL, len(last_cue) / SR + 0.2 if last_cue is not None else 0)
     n_frames = math.ceil(total * FPS)
     if estimated:
-        print(f"  ! {estimated} line(s) had no exact word timings; caption highlights are estimated there")
+        print(f"  {estimated} line(s) have no exact word timings; caption highlights are estimated there")
 
     master = np.zeros(int(n_frames / FPS * SR) + 1, dtype=np.float32)
     for b in beats:
@@ -432,6 +496,12 @@ def build(story, out_path=None):
             place(ENTRANCE_SFX, b["stage_from"] + 0.05)
     if placed:
         print(f"  {len(placed)} sound effects placed: {', '.join(placed)}")
+    if MUSIC_GAIN > 0 and story.get("music"):
+        bed = sfx_manager.load_music(story["music"], SR, len(mix))
+        voiced = master[np.abs(master) > 0.01]
+        if bed is not None and len(voiced):   # level the music against how loud the voices actually are
+            mix += bed * float(np.sqrt(np.mean(voiced ** 2))) * MUSIC_GAIN
+            print(f"  music: {story['music']}")
     wav_path = work / "dialogue.wav"
     with wave.open(str(wav_path), "wb") as wf:
         wf.setnchannels(1)
@@ -569,4 +639,5 @@ if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     from story import validate_story
+    asset_manager.load_env()
     build(validate_story(json.loads(Path(sys.argv[1]).read_text())))
