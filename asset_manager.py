@@ -28,6 +28,7 @@ import io
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -222,16 +223,27 @@ class Gemini:
 
     def image(self, prompt, reference=None, aspect="3:4"):
         contents = [prompt] if reference is None else [prompt, reference]
-        resp = self.client.models.generate_content(
-            model=IMAGE_MODEL, contents=contents,
-            config=self.types.GenerateContentConfig(
-                response_modalities=["IMAGE"],
-                image_config=self.types.ImageConfig(aspect_ratio=aspect)))
-        for cand in resp.candidates or []:
-            for part in (cand.content.parts if cand.content else None) or []:
-                if part.inline_data and part.inline_data.data:
-                    return Image.open(io.BytesIO(part.inline_data.data)).convert("RGB")
-        raise RuntimeError("Gemini returned no image")
+        last_err = None
+        for attempt in range(4):   # the image endpoint returns the odd 503/429 or an empty reply
+            if attempt:
+                time.sleep(4 * attempt)
+            try:
+                resp = self.client.models.generate_content(
+                    model=IMAGE_MODEL, contents=contents,
+                    config=self.types.GenerateContentConfig(
+                        response_modalities=["IMAGE"],
+                        image_config=self.types.ImageConfig(aspect_ratio=aspect)))
+            except Exception as err:
+                last_err = err
+                if not any(code in str(err) for code in ("503", "429", "500", "UNAVAILABLE", "RESOURCE_EXHAUSTED")):
+                    raise
+                continue
+            for cand in resp.candidates or []:
+                for part in (cand.content.parts if cand.content else None) or []:
+                    if part.inline_data and part.inline_data.data:
+                        return Image.open(io.BytesIO(part.inline_data.data)).convert("RGB")
+            last_err = RuntimeError("Gemini returned no image")
+        raise last_err
 
 
 def neutral_prompt(char, faces):

@@ -1,0 +1,103 @@
+{
+  "characters": {
+    "customer": {
+      "faces": "right",
+      "source": "gemini",
+      "name": "Dave",
+      "visual_desc": "Round white head, thin black stick limbs, messy brown hair, blue plaid shirt with a white paper napkin tucked into the collar, holding a fork.",
+      "voice": "en-US-AndrewNeural",
+      "stage_side": "left",
+      "head_r": 119.6
+    },
+    "manager": {
+      "faces": "left",
+      "source": "gemini",
+      "name": "Gary",
+      "visual_desc": "Round white head, thin black stick limbs, slicked-back black hair, white dress shirt with red tie and a gold name tag, black slacks.",
+      "voice": "en-US-EricNeural",
+      "stage_side": "right",
+      "head_r": 112.5
+    },
+    "owner": {
+      "faces": "right",
+      "source": "gemini",
+      "name": "Linda",
+      "visual_desc": "Round white head, thin black stick limbs, grey hair in a tight bun, purple blazer and skirt, pearl necklace and red reading glasses.",
+      "voice": "en-US-MichelleNeural",
+      "stage_side": "left",
+      "head_r": 118.4
+    }
+  },
+  "sprites": {
+    "customer_neutral.png": {
+      "mouth": [
+        403,
+        372
+      ],
+      "head_r": 123
+    },
+    "customer_calm_pointing.png": {
+      "mouth": [
+        401,
+        379
+      ],
+      "head_r": 122
+    },
+    "customer_smug.png": {
+      "mouth": [
+        400,
+        385
+      ],
+      "head_r": 123
+    },
+    "manager_neutral.png": {
+      "mouth": [
+        333,
+        357
+      ],
+      "head_r": 116
+    },
+    "manager_pointing_angry.png": {
+      "mouth": [
+        328,
+        360
+      ],
+      "head_r": 122
+    },
+    "manager_holding_papers.png": {
+      "mouth": [
+        331,
+        350
+      ],
+      "head_r": 118
+    },
+    "manager_nervous_sweat.png": {
+      "mouth": [
+        333,
+        355
+      ],
+      "head_r": 114
+    },
+    "owner_neutral.png": {
+      "mouth": [
+        401,
+        375
+      ],
+      "head_r": 111
+    },
+    "owner_shocked.png": {
+      "mouth": [
+        389,
+        334
+      ],
+      "head_r": 120
+    },
+    "owner_arms_crossed.png": {
+      "mouth": [
+        399,
+        374
+      ],
+      "head_r": 110
+    }
+  }
+}
