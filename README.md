@@ -85,6 +85,20 @@ Kokoro is found through `KOKORO_PYTHON`, `KOKORO_MODEL` and `KOKORO_VOICES`; the
 the copy HyperFrames installs (`~/.hyperframes/kokoro-venv`, `~/.cache/hyperframes/tts`). Set
 `TTS_ENGINE=kokoro` in `.env` to make it the default.
 
+### Lip-sync
+
+By default mouths follow loudness (three shapes). With [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync)
+installed they follow the actual speech sounds (nine shapes). Install it once:
+
+```bash
+mkdir -p tools && cd tools
+curl -L -o rhubarb.zip https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-macOS.zip
+unzip -q rhubarb.zip && mv Rhubarb-Lip-Sync-1.14.0-macOS rhubarb && rm rhubarb.zip
+```
+
+The pipeline picks it up automatically (`tools/rhubarb/rhubarb`, `$RHUBARB`, or on `PATH`).
+`--lipsync rms` forces the loudness method.
+
 ## Tuning
 
 The constants at the top of `build_short.py` control stage positions, camera zoom, caption size,

@@ -2,6 +2,7 @@
 """Per-pose asset cache + consistency engine.
 
     assets/_shared/mouth_{closed,open_small,open_wide,smirk,frown}.png   120x80 RGBA
+    assets/_shared/mouth_rh_{A..H}.png                                   120x80 RGBA (Rhubarb shapes)
     assets/{theme_slug}/bg_scene.png                                     1080x1920 RGB
     assets/{theme_slug}/{char_id}_{pose}.png                             720x1000 RGBA
     assets/{theme_slug}/manifest.json                                    cast + mouth anchors
@@ -59,7 +60,8 @@ IMAGE_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image")
 SPRITE_W, SPRITE_H = 720, 1000
 HEAD_X, FEET_Y = 360, 980
 BODY_H = 840                    # neutral pose is scaled to this height
-MOUTHS = ("closed", "open_small", "open_wide", "smirk", "frown")
+MOUTHS = ("closed", "open_small", "open_wide", "smirk", "frown",
+          "rh_A", "rh_B", "rh_C", "rh_D", "rh_E", "rh_F", "rh_G", "rh_H")   # rh_* = Rhubarb phoneme shapes
 
 STYLE = ("Flat 2D vector cartoon in the style of viral stick-figure story animations: "
          "thick uniform black outlines, flat solid colours, no gradients, no shading, no texture.")

@@ -1,0 +1,103 @@
+{
+  "characters": {
+    "member": {
+      "faces": "right",
+      "source": "gemini",
+      "name": "Dave",
+      "visual_desc": "Stick figure with round white head, thin black stick limbs, messy brown hair, grey hoodie, navy sweatpants, rolled-up red sleeping bag under one arm.",
+      "voice": "en-US-GuyNeural",
+      "stage_side": "left",
+      "head_r": 100.4
+    },
+    "receptionist": {
+      "faces": "left",
+      "source": "gemini",
+      "name": "Kayla",
+      "visual_desc": "Stick figure with round white head, thin black stick limbs, blonde high ponytail, bright orange polo shirt with gym logo, black leggings, headset microphone.",
+      "voice": "en-US-AriaNeural",
+      "stage_side": "right",
+      "head_r": 83.4
+    },
+    "manager": {
+      "faces": "left",
+      "source": "gemini",
+      "name": "Rick",
+      "visual_desc": "Stick figure with round white head, thin black stick limbs, slicked-back black hair, orange tracksuit jacket over pajama pants, whistle on a lanyard, coffee mug in hand.",
+      "voice": "en-US-ChristopherNeural",
+      "stage_side": "right",
+      "head_r": 103.0
+    }
+  },
+  "sprites": {
+    "member_neutral.png": {
+      "mouth": [
+        401,
+        321
+      ],
+      "head_r": 100
+    },
+    "member_determined.png": {
+      "mouth": [
+        400,
+        333
+      ],
+      "head_r": 100
+    },
+    "member_smug.png": {
+      "mouth": [
+        400,
+        345
+      ],
+      "head_r": 100
+    },
+    "receptionist_neutral.png": {
+      "mouth": [
+        327,
+        307
+      ],
+      "head_r": 83
+    },
+    "receptionist_arms_crossed.png": {
+      "mouth": [
+        326,
+        312
+      ],
+      "head_r": 83
+    },
+    "receptionist_smug.png": {
+      "mouth": [
+        327,
+        318
+      ],
+      "head_r": 83
+    },
+    "receptionist_nervous_sweat.png": {
+      "mouth": [
+        326,
+        315
+      ],
+      "head_r": 83
+    },
+    "manager_neutral.png": {
+      "mouth": [
+        319,
+        323
+      ],
+      "head_r": 103
+    },
+    "manager_panicking.png": {
+      "mouth": [
+        319,
+        433
+      ],
+      "head_r": 103
+    },
+    "manager_facepalm.png": {
+      "mouth": [
+        319,
+        371
+      ],
+      "head_r": 103
+    }
+  }
+}

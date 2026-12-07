@@ -79,7 +79,7 @@ def run_one(args, topic=None, theme=None):
     asset_manager.ensure_assets(story, offline=offline)
 
     print("[3/3] Render")
-    out = build_short.build(story, tts=args.tts)
+    out = build_short.build(story, tts=args.tts, lipsync=args.lipsync)
     meta = write_meta(story)
     if meta:
         print(f"  upload text -> {meta.relative_to(ROOT)}")
@@ -110,6 +110,8 @@ def main():
     ap.add_argument("--theme", help="setting, e.g. 'bank vault'. Stories with the same theme share cached art")
     ap.add_argument("--offline-art", action="store_true", help="draw placeholder art instead of calling Gemini")
     ap.add_argument("--tts", choices=["edge", "kokoro"], help="voice engine (default: edge, or $TTS_ENGINE)")
+    ap.add_argument("--lipsync", choices=["auto", "rms", "rhubarb"],
+                    help="mouth animation: loudness (rms) or Rhubarb phoneme shapes (default: auto)")
     ap.add_argument("--dry-run", action="store_true", help="write the story and list the art it needs, then stop")
     ap.add_argument("--open", action="store_true", help="open each video when finished")
     args = ap.parse_args()

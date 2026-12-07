@@ -17,6 +17,7 @@ import subprocess
 import sys
 import time
 import wave
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -53,6 +54,11 @@ MUSIC_GAIN = 0.14                      # background music loudness relative to t
 SFX_GAIN = 0.55                        # sound-effect loudness relative to the voices (0 = off)
 ENTRANCE_SFX = "whoosh"                # played when a character slides in ("" to disable)
 SFX_END_HOLD = 0.6                     # share of an "end" cue that plays before the next line starts
+
+# Lip-sync: "rms" swaps three mouths by loudness. "rhubarb" uses Rhubarb Lip Sync to pick one of
+# nine mouth shapes from the actual speech sounds. "auto" uses Rhubarb when its binary is found
+# ($RHUBARB, tools/rhubarb/rhubarb, or on PATH) and falls back to rms otherwise.
+LIPSYNC = os.environ.get("LIPSYNC", "auto")
 
 SAY_VOICES = ["Daniel", "Samantha", "Fred", "Karen", "Ralph", "Moira"]   # last-resort offline fallback
 
@@ -203,6 +209,31 @@ def synthesize(story, work, engine):
                 subprocess.run(["say", "-o", str(path), b["text"]], check=True)
             clips.append(decode_audio(path))
         return clips, no_timings
+
+
+def find_rhubarb():
+    for cand in (os.environ.get("RHUBARB"), ROOT / "tools" / "rhubarb" / "rhubarb", shutil.which("rhubarb")):
+        if cand and Path(cand).is_file() and os.access(cand, os.X_OK):
+            return str(cand)
+    return None
+
+
+def rhubarb_cues(binary, beats, clips, work):
+    """Per beat: [(start_s, end_s, shape)] relative to the clip, shape in A-H or X (rest)."""
+    def one(i):
+        wav, txt, out = work / f"lip_{i:02d}.wav", work / f"lip_{i:02d}.txt", work / f"lip_{i:02d}.json"
+        with wave.open(str(wav), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(SR)
+            wf.writeframes((np.clip(clips[i], -1, 1) * 32767).astype(np.int16).tobytes())
+        txt.write_text(beats[i]["text"])   # knowing the words makes the recognition far more reliable
+        subprocess.run([binary, "-f", "json", "--extendedShapes", "GHX", "--dialogFile", str(txt),
+                        "-o", str(out), str(wav)], check=True, capture_output=True, timeout=180)
+        return [(c["start"], c["end"], c["value"]) for c in json.loads(out.read_text())["mouthCues"]]
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return list(pool.map(one, range(len(beats))))
 
 
 def word_timings(text, boundaries, duration):
@@ -418,9 +449,10 @@ def output_stem(story):
     return story.get("slug") or story["theme_slug"]
 
 
-def build(story, out_path=None, tts=None):
+def build(story, out_path=None, tts=None, lipsync=None):
     t0 = time.time()
     engine = tts or TTS_ENGINE
+    lipsync = lipsync or LIPSYNC
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg not found. Run ./setup.sh (or: brew install ffmpeg).")
     chars, beats = story["characters"], story["dialogue"]
@@ -525,6 +557,22 @@ def build(story, out_path=None, tts=None):
         for f in range(int(b["stage_from"] * FPS), n_frames):
             staged[f] = i
 
+    # phoneme lip-sync (optional): a mouth shape per frame while a line is playing
+    mouth_shape = [None] * n_frames
+    rhubarb = find_rhubarb() if lipsync in ("auto", "rhubarb") else None
+    if lipsync == "rhubarb" and not rhubarb:
+        print("  ! Rhubarb binary not found (see README); using loudness lip-sync")
+    if rhubarb:
+        try:
+            for b, cues in zip(beats, rhubarb_cues(rhubarb, beats, clips, work)):
+                for start, end, shape in cues:
+                    for f in range(int((b["start"] + start) * FPS), min(n_frames, math.ceil((b["start"] + end) * FPS))):
+                        mouth_shape[f] = shape
+            print("  lip-sync: Rhubarb (phoneme shapes)")
+        except Exception as err:
+            mouth_shape = [None] * n_frames
+            print(f"  ! Rhubarb failed ({err}); using loudness lip-sync")
+
     hook_img = render_hook(story["hook"])
     captions = CaptionRenderer()
 
@@ -590,7 +638,10 @@ def build(story, out_path=None, tts=None):
                 y = FLOOR_Y - asset_manager.FEET_Y + (POP_OFFSETS[age] if 0 <= age < len(POP_OFFSETS) else 0)
                 scene.paste(body, (x, y), body)
                 kind = a["rest"]
-                if cid == speaking and mouth_level[f]:
+                if cid == speaking and mouth_shape[f]:
+                    if mouth_shape[f] != "X":          # X = pause inside the line: keep the resting mouth
+                        kind = "rh_" + mouth_shape[f]
+                elif cid == speaking and mouth_level[f]:
                     kind = "open_small" if mouth_level[f] == 1 else "open_wide"
                 mouth = sprites.mouth(kind, head_r, facing)
                 scene.paste(mouth, (x + mx - mouth.width // 2, y + my - mouth.height // 2), mouth)

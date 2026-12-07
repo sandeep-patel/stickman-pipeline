@@ -259,6 +259,23 @@ def draw_mouths():
     cv.chord([39, 42, 81, 74], 180, 360, fill=tongue); out["open_wide"] = cv.done()
     cv = blank(); cv.arc([30, 6, 96, 54], 20, 120, width=9, fill=ink); out["smirk"] = cv.done()
     cv = blank(); cv.arc([34, 34, 86, 78], 205, 335, width=9, fill=ink); out["frown"] = cv.done()
+
+    # Rhubarb Lip Sync shapes (phoneme-based). A-F are the basic set, G and H the extended one.
+    teeth = (255, 255, 255, 255)
+    cv = blank(); cv.line([(36, 40), (84, 40)], width=9, fill=ink); out["rh_A"] = cv.done()            # M B P
+    cv = blank(); cv.rect([34, 30, 86, 50], fill=teeth, outline=ink, width=7, radius=9)
+    cv.line([(40, 40), (80, 40)], width=3, fill=ink); out["rh_B"] = cv.done()                          # K S T, EE
+    cv = blank(); cv.ellipse([34, 22, 86, 58], fill=dark, outline=ink, width=8)
+    cv.rect([46, 30, 74, 37], fill=teeth, radius=3); out["rh_C"] = cv.done()                           # EH, AE
+    cv = blank(); cv.ellipse([30, 12, 90, 68], fill=dark, outline=ink, width=8)
+    cv.rect([44, 20, 76, 28], fill=teeth, radius=3)
+    cv.chord([39, 44, 81, 76], 180, 360, fill=tongue); out["rh_D"] = cv.done()                         # AA
+    cv = blank(); cv.ellipse([42, 22, 78, 58], fill=dark, outline=ink, width=8); out["rh_E"] = cv.done()  # AO, ER
+    cv = blank(); cv.ellipse([48, 28, 72, 52], fill=dark, outline=ink, width=8); out["rh_F"] = cv.done()  # UW, OW, W
+    cv = blank(); cv.ellipse([36, 26, 84, 54], fill=dark, outline=ink, width=8)
+    cv.rect([46, 34, 74, 42], fill=teeth, radius=3); out["rh_G"] = cv.done()                           # F, V
+    cv = blank(); cv.ellipse([34, 22, 86, 58], fill=dark, outline=ink, width=8)
+    cv.ellipse([46, 26, 74, 46], fill=tongue); out["rh_H"] = cv.done()                                 # L
     return out
 
 
