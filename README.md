@@ -97,7 +97,8 @@ unzip -q rhubarb.zip && mv Rhubarb-Lip-Sync-1.14.0-macOS rhubarb && rm rhubarb.z
 ```
 
 The pipeline picks it up automatically (`tools/rhubarb/rhubarb`, `$RHUBARB`, or on `PATH`).
-`--lipsync rms` forces the loudness method.
+`--lipsync rms` forces the loudness method. Rhubarb 1.14.0 is an Intel build, so it runs under Rosetta on
+Apple Silicon and roughly doubles render time (about 25 extra seconds for a one-minute video).
 
 ## Tuning
 
