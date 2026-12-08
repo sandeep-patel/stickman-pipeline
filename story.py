@@ -108,6 +108,14 @@ def validate_story(data):
     if not dialogue:
         fail("'dialogue' is empty")
 
+    # Retention tuning: cold viewers drop off fast after ~30 seconds, so new stories aim
+    # for 6-8 beats and 80 spoken words. Older, longer stories still validate and render —
+    # this is a warning, not a failure.
+    words = sum(len(b["text"].split()) for b in dialogue)
+    if len(dialogue) > 8 or words > 80:
+        print(f"  ! {len(dialogue)} beats / {words} spoken words: retention drops after ~30s, "
+              "aim for 6-8 beats and 80 words")
+
     music = slugify(data.get("music") or "")
     if music == "none":
         music = ""
@@ -135,9 +143,16 @@ SYSTEM = """You write and stage viral 9:16 stick-figure dialogue YouTube Shorts 
 each character looks, where they stand, which poses the artist has to draw, and the dialogue.
 
 Story
-- 9 to 12 beats and no more than 120 spoken words in total, so the video lands at 35-50 \
-seconds. Open on the conflict immediately, escalate, and land a satisfying twist or payoff on \
-the final beats.
+- 6 to 8 beats and no more than 80 spoken words in total, so the video lands at 20-30 \
+seconds. Retention falls off fast after ~30 seconds, so every beat has to earn its place.
+- Beat 1 IS the hook: the single most shocking or conflict-heavy line of the story, spoken \
+by a character. No setup, no greeting, no exposition before it. The `hook` banner text says \
+the same thing as beat 1, not a separate teaser.
+- Every beat after the first either escalates the conflict or lands a joke. Cut any beat \
+that only sets up the next one.
+- The final beat is the most shareable line in the story — something a viewer would quote or \
+send to a friend (a threat, a twist, a dare). End on the punchline; no wrap-up beat after \
+the payoff.
 - Each beat is one or two short, punchy spoken sentences, 14 words at most. No narration or \
 stage directions.
 - Use as many characters as the story needs (2 to 5). Bring a third or fourth character in \
@@ -177,11 +192,13 @@ Other fields
 - music: the background-music mood that fits the story, or "none". Moods:
 {music_menu}
 - title: the YouTube title, under 60 characters, written to make someone stop scrolling. \
-No hashtags, no clickbait the video does not pay off.
+No hashtags, no clickbait the video does not pay off. The pipeline appends the channel \
+hashtags to the title automatically, so never put hashtags in the title yourself.
 - description: one or two sentences for the YouTube description that tease the story \
 without giving away the ending.
 - hashtags: 4 to 6 lowercase tags without the # sign, starting with "shorts".
-- hook: top banner, under 70 characters, curiosity-driven, no hashtags.
+- hook: top banner, under 50 characters, curiosity-driven, no hashtags. It says the same \
+thing as beat 1 — it is not a separate teaser.
 - theme_slug: snake_case name for the setting (it names the asset cache folder).
 - bg_scene_prompt: a flat 2D vector cartoon background for a vertical frame with no people, \
 describing the room, its key props and its colour palette (no green)."""

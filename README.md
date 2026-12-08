@@ -105,3 +105,13 @@ Apple Silicon and roughly doubles render time (about 25 extra seconds for a one-
 The constants at the top of `build_short.py` control stage positions, camera zoom, caption size,
 lip-sync thresholds, timing gaps and audio levels. `CLAUDE_MODEL` and `GEMINI_IMAGE_MODEL`
 override the models.
+
+### Retention tuning
+
+Shorts are judged in the first seconds, so the pipeline is tuned for a 20–30 second video:
+new stories aim for 6–8 beats and 80 spoken words, beat 1 is the hook spoken by a character
+(no setup or greeting, and the `hook` banner says the same thing), the camera punches in on
+the speaker from frame 0 instead of opening wide, and the gaps around each line are tight
+(`LEAD_IN` 0.15s, `TAIL` 0.40s). `write_meta()` appends `#toonshorts #cartoon #funny` to the
+YouTube title. Older, longer stories still validate and render — they just print a length
+warning.

@@ -22,14 +22,19 @@ import story as story_mod
 
 ROOT = Path(__file__).resolve().parent
 
+# Channel hashtags appended to every YouTube title (the channel's standing rule:
+# titles always carry #toonshorts #cartoon #funny). Stories must not add their own.
+TITLE_HASHTAGS = ["toonshorts", "cartoon", "funny"]
+
 
 def write_meta(story):
     """Title, description and hashtags, ready to paste into YouTube."""
     if not story.get("title"):
         return None
     tags = " ".join("#" + t for t in story["hashtags"])
+    title = story["title"] + "".join(f" #{t}" for t in TITLE_HASHTAGS)
     path = build_short.OUTPUT / f"{build_short.output_stem(story)}_meta.txt"
-    path.write_text(f"{story['title']}\n\n{story['description']}\n\n{tags}\n".replace("\n\n\n", "\n\n"))
+    path.write_text(f"{title}\n\n{story['description']}\n\n{tags}\n".replace("\n\n\n", "\n\n"))
     return path
 
 
