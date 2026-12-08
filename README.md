@@ -66,6 +66,13 @@ redo one pose, delete its PNG and re-run. If a mouth sits in the wrong place, ed
 `"mouth": [x, y]` in `manifest.json`. A character keeps the art style it was first drawn in
 (Gemini or placeholder); delete the theme folder to start it over.
 
+Reuse first, to save tokens: before generating any new art, look up the repo — check the
+theme's `manifest.json` and the sprites already in `assets/` and reuse any character, pose or
+background that fits, even across stories. Only generate what is genuinely missing. Every
+sprite and background is committed to git, so a later story never pays Gemini tokens twice
+for the same image. (SFX and music downloads are the exception: they are not committed,
+because Mixkit's licence does not allow redistributing them.)
+
 ### Sound
 
 `sfx_library.json` and `music_library.json` map cue names and moods to
