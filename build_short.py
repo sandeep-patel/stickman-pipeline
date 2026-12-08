@@ -40,7 +40,9 @@ FLOOR_Y = 1440                         # where feet land
 OFFSTAGE = 460                         # px beyond the frame edge
 SLIDE_EASE = 0.20                      # 0-1, higher = faster entrances/exits
 
-LEAD_IN, LINE_GAP, RECAST_GAP, TAIL = 0.30, 0.18, 0.50, 0.70   # seconds
+LEAD_IN, LINE_GAP, RECAST_GAP, TAIL = 0.15, 0.15, 0.50, 0.40   # seconds
+# Tight gaps: the first line starts almost immediately and there is little dead air at
+# the end, because cold viewers swipe during silence, not during speech.
 PUNCH_ZOOM, CAMERA_Y, CAMERA_EASE = 1.25, 900, 0.30
 WIDE_EVERY = 5                         # besides cast changes, every Nth beat is a wide shot
 POP_OFFSETS = (-20, -8, -2)            # 3-frame ease-out bounce on a pose change
@@ -646,8 +648,11 @@ def build(story, out_path=None, tts=None, lipsync=None):
                 mouth = sprites.mouth(kind, head_r, facing)
                 scene.paste(mouth, (x + mx - mouth.width // 2, y + my - mouth.height // 2), mouth)
 
-            # camera: wide for the opening, cast changes and every Nth beat; otherwise punch in on the speaker
-            wide = i == 0 or beat["recast"] or i % WIDE_EVERY == 0
+            # camera: wide on cast changes and every Nth beat after the opening; otherwise
+            # punch in on the speaker. Beat 0 punches in from frame 0 — a static wide opening
+            # reads as a dead first frame and cold viewers swipe before anyone speaks. (Note
+            # 0 % WIDE_EVERY == 0, so the opening needs the explicit i > 0 guard.)
+            wide = beat["recast"] or (i > 0 and i % WIDE_EVERY == 0)
             target = (1.0, W / 2, H / 2) if wide else (PUNCH_ZOOM, SLOT_X[actors[beat["speaker"]]["side"]], CAMERA_Y)
             cam = [c + (g - c) * CAMERA_EASE for c, g in zip(cam, target)]
             if cam[0] > 1.002:
